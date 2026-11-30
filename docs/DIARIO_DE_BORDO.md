@@ -25,8 +25,8 @@
 | __/__/__ | Sprint 1 | PRD 02 — Deploy inicial (esqueleto publicado) | João Paulo Oliveira da Costa | commit: ____ · tag `v0.2-deploy` · print: ____ | | |
 | __/__/__ | Sprint 1 | PRD 03 — Autenticação (US06, CT01) | João Paulo Oliveira da Costa | commit: ____ · tag `v0.3-autenticacao` · print: ____ | | |
 | __/__/__ | Sprint 2 | PRD 04 — Cadastro de animal (US01, CT02) | João Paulo Oliveira da Costa | commit: ____ · tag `v0.4-cadastro` · print: ____ | | |
-| __/__/__ | Sprint 2 | PRD 05 — Listagem, filtros e painel (US02, US05, CT03) | João Paulo Oliveira da Costa | commit: ____ · tag `v0.5-listagem` · print: ____ | | |
-| __/__/__ | Sprint 3 | PRD 06 — Edição de animal (US04, CT05) | João Paulo Oliveira da Costa | commit: ____ · tag `v0.6-edicao` · print: ____ | | |
+| 30/11/2026 | Sprint 2 | PRD 05 — Listagem, filtros e painel (US02, US05, CT03) | João Paulo Oliveira da Costa | commits `258e5d5`, `40d87be`, `9d7d79b` · tag `v0.5-listagem` · print: pendente (validação visual manual) | `npm run check`: lint, build e 25 testes aprovados | Implementação e testes feitos com IA; revisão e execução das verificações também assistidas por IA. |
+| 30/11/2026 | Sprint 3 | PRD 06 — Edição de animal (US04, CT05) | João Paulo Oliveira da Costa | branch `feat/06-edicao-animal` · `npm run check` (32 testes) · commit/tag e prints manuais pendentes | US04 não inclui peso nem vacinação; RF05 permanece fora do MVP, conforme decisão de escopo para registrar no D5. | Implementação e testes feitos com assistência de IA; revisão e verificações também assistidas por IA. |
 | __/__/__ | Sprint 3 | PRD 07 — Marcar como adotado e reativar (US03, CT04) | João Paulo Oliveira da Costa | commit: ____ · tag `v0.7-adocao` · print: ____ | | |
 | __/__/__ | Sprint 3 | PRD 08 — Qualidade, segurança, acessibilidade e preparo dos testes | João Paulo Oliveira da Costa | commit: ____ · tag `v1.0-mvp` · print: ____ | | |
 | __/__/__ | Teste | Execução dos casos de teste CT01 a CT05 na URL publicada | João Paulo Oliveira da Costa | `docs/execucao-casos-de-teste.md` | | |
@@ -64,6 +64,14 @@ _Para cada PRD concluído, copie aqui as perguntas da seção "Pontos para o alu
 ### PRD 03
 ### PRD 04
 ### PRD 05
+
+**Por que a paginação é feita no banco?** O banco seleciona somente os registros da página solicitada e conta o total, evitando carregar todos os animais na aplicação. Assim a API usa `skip` e `take` para os itens e informa `total`/`totalPages` ao cliente.
+
+**O que acontece se `/summary` vier depois de `/:id`?** O Express tenta casar `/summary` com o parâmetro `:id` da rota anterior. A rota de detalhe então interpreta `"summary"` como ID e responde como animal inexistente; por isso a rota específica vem antes da rota parametrizada.
 ### PRD 06
+
+**O que é `PATCH` e como difere de `PUT`?** `PATCH` altera apenas os campos enviados e preserva os demais. `PUT` normalmente substitui o recurso inteiro; por isso o `PATCH` se adequa à edição parcial descrita no PRD.
+
+**Por que "Adotado" não pode ser definido pela edição comum?** A adoção é uma transição de negócio própria: precisa registrar a data e o movimento correspondente e obedecer às regras de adoção. A edição comum não deve contornar essa ação; por isso a API rejeita o status `ADOPTED` e orienta usar a ação específica.
 ### PRD 07
 ### PRD 08

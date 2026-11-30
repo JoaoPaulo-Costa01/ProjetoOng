@@ -28,32 +28,39 @@ const optionalIntField = (min: number, max: number, label: string) =>
       return num;
     });
 
+const nameSchema = z
+  .string({ required_error: 'Informe o nome (2 a 60 letras)' })
+  .trim()
+  .min(2, 'Informe o nome (2 a 60 letras)')
+  .max(60, 'Informe o nome (2 a 60 letras)');
+const speciesSchema = z.enum(['DOG', 'CAT', 'OTHER'], {
+  errorMap: () => ({ message: 'Selecione a espécie' }),
+});
+const sizeSchema = z.enum(['SMALL', 'MEDIUM', 'LARGE'], {
+  errorMap: () => ({ message: 'Selecione o porte' }),
+});
+const sexSchema = z.enum(['MALE', 'FEMALE'], {
+  errorMap: () => ({ message: 'Selecione o sexo' }),
+});
+const entryDateSchema = z
+  .string({ required_error: 'Informe a data de entrada' })
+  .trim()
+  .refine(isValidCalendarDate, 'Informe uma data de entrada válida (AAAA-MM-DD)')
+  .refine((d) => !isFutureDate(d), 'A data de entrada não pode ser futura');
+const animalFields = {
+  name: nameSchema,
+  species: speciesSchema,
+  size: sizeSchema,
+  sex: sexSchema,
+  breed: optionalTrimmedString(60, 'A raça deve ter no máximo 60 caracteres'),
+  ageYears: optionalIntField(0, 30, 'Anos'),
+  ageMonths: optionalIntField(0, 11, 'Meses'),
+  entryDate: entryDateSchema,
+  notes: optionalTrimmedString(500, 'As observações devem ter no máximo 500 caracteres'),
+};
+
 export const createAnimalSchema = z
-  .object({
-    name: z
-      .string({ required_error: 'Informe o nome (2 a 60 letras)' })
-      .trim()
-      .min(2, 'Informe o nome (2 a 60 letras)')
-      .max(60, 'Informe o nome (2 a 60 letras)'),
-    species: z.enum(['DOG', 'CAT', 'OTHER'], {
-      errorMap: () => ({ message: 'Selecione a espécie' }),
-    }),
-    size: z.enum(['SMALL', 'MEDIUM', 'LARGE'], {
-      errorMap: () => ({ message: 'Selecione o porte' }),
-    }),
-    sex: z.enum(['MALE', 'FEMALE'], {
-      errorMap: () => ({ message: 'Selecione o sexo' }),
-    }),
-    breed: optionalTrimmedString(60, 'A raça deve ter no máximo 60 caracteres'),
-    ageYears: optionalIntField(0, 30, 'Anos'),
-    ageMonths: optionalIntField(0, 11, 'Meses'),
-    entryDate: z
-      .string({ required_error: 'Informe a data de entrada' })
-      .trim()
-      .refine(isValidCalendarDate, 'Informe uma data de entrada válida (AAAA-MM-DD)')
-      .refine((d) => !isFutureDate(d), 'A data de entrada não pode ser futura'),
-    notes: optionalTrimmedString(500, 'As observações devem ter no máximo 500 caracteres'),
-  })
+  .object(animalFields)
   .superRefine((data, ctx) => {
     if (data.ageYears === undefined && data.ageMonths === undefined) {
       ctx.addIssue({
@@ -63,6 +70,33 @@ export const createAnimalSchema = z
       });
     }
   });
+
+const optionalNullableText = (max: number, maxMessage: string) =>
+  z
+    .string()
+    .trim()
+    .max(max, maxMessage)
+    .optional()
+    .transform((value) =>
+      value === undefined ? undefined : value.length > 0 ? value : null
+    );
+
+export const updateAnimalSchema = z.object({
+  name: animalFields.name.optional(),
+  species: animalFields.species.optional(),
+  size: animalFields.size.optional(),
+  sex: animalFields.sex.optional(),
+  breed: optionalNullableText(60, 'A raça deve ter no máximo 60 caracteres'),
+  ageYears: animalFields.ageYears,
+  ageMonths: animalFields.ageMonths,
+  entryDate: animalFields.entryDate.optional(),
+  notes: optionalNullableText(500, 'As observações devem ter no máximo 500 caracteres'),
+  status: z.enum(['AVAILABLE', 'IN_TREATMENT', 'ADOPTED']).optional(),
+  statusNote: optionalNullableText(
+    300,
+    'O motivo da mudança deve ter no máximo 300 caracteres'
+  ),
+});
 
 const optionalQueryEnum = <T extends [string, ...string[]]>(
   values: T,

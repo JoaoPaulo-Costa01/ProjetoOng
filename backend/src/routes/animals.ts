@@ -4,12 +4,14 @@ import prisma from '../config/database';
 import {
   createAnimalSchema,
   listAnimalsQuerySchema,
+  updateAnimalSchema,
 } from '../validators/animal';
 import {
   removePhotoFromDisk,
   savePhotoToDisk,
   uploadAnimalPhoto,
 } from '../middleware/upload';
+import { getTodayDateString } from '../utils/date';
 
 export function createAnimalsRouter(uploadsDir: string): Router {
   const router = Router();
@@ -225,6 +227,150 @@ export function createAnimalsRouter(uploadsDir: string): Router {
       });
 
       res.status(201).json({ animal });
+    } catch (err) {
+      if (savedPhotoPath) {
+        removePhotoFromDisk(savedPhotoPath, uploadsDir);
+      }
+      next(err);
+    }
+  });
+
+  router.patch('/:id', uploadAnimalPhoto, async (req, res, next) => {
+    let savedPhotoPath: string | null = null;
+
+    try {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id) || id <= 0) {
+        res.status(404).json({
+          error: {
+            code: 'NOT_FOUND',
+            message: 'Animal não encontrado',
+          },
+        });
+        return;
+      }
+
+      const parsed = updateAnimalSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: parsed.error.issues[0]?.message ?? 'Dados inválidos',
+            details: parsed.error.issues.map((issue) => ({
+              field: issue.path.join('.'),
+              message: issue.message,
+            })),
+          },
+        });
+        return;
+      }
+
+      const data = parsed.data;
+      const existing = await prisma.animal.findUnique({ where: { id } });
+      if (!existing) {
+        res.status(404).json({
+          error: {
+            code: 'NOT_FOUND',
+            message: 'Animal não encontrado',
+          },
+        });
+        return;
+      }
+
+      if (
+        data.entryDate &&
+        existing.adoptionDate &&
+        data.entryDate > existing.adoptionDate
+      ) {
+        res.status(400).json({
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'A data de entrada não pode ser posterior à data de adoção',
+            details: [
+              {
+                field: 'entryDate',
+                message: 'A data de entrada não pode ser posterior à data de adoção',
+              },
+            ],
+          },
+        });
+        return;
+      }
+
+      if (existing.status === 'ADOPTED' && data.status !== undefined) {
+        res.status(409).json({
+          error: {
+            code: 'INVALID_STATE',
+            message: 'Este animal foi adotado. Use Reativar.',
+          },
+        });
+        return;
+      }
+
+      if (data.status === 'ADOPTED') {
+        res.status(409).json({
+          error: {
+            code: 'INVALID_STATE',
+            message: 'Para marcar como adotado, use a ação Marcar como adotado.',
+          },
+        });
+        return;
+      }
+
+      const changedStatus =
+        data.status !== undefined && data.status !== existing.status;
+      const approxAgeMonths =
+        data.ageYears !== undefined || data.ageMonths !== undefined
+          ? (data.ageYears ?? Math.floor(existing.approxAgeMonths / 12)) * 12 +
+            (data.ageMonths ?? existing.approxAgeMonths % 12)
+          : undefined;
+
+      if (req.file) {
+        savedPhotoPath = savePhotoToDisk(req.file, uploadsDir);
+      }
+
+      const updateData: Prisma.AnimalUpdateInput = {};
+      if (data.name !== undefined) updateData.name = data.name;
+      if (data.species !== undefined) updateData.species = data.species;
+      if (data.breed !== undefined) updateData.breed = data.breed;
+      if (approxAgeMonths !== undefined) updateData.approxAgeMonths = approxAgeMonths;
+      if (data.size !== undefined) updateData.size = data.size;
+      if (data.sex !== undefined) updateData.sex = data.sex;
+      if (data.entryDate !== undefined) updateData.entryDate = data.entryDate;
+      if (data.notes !== undefined) updateData.notes = data.notes;
+      if (data.status !== undefined) updateData.status = data.status;
+      if (savedPhotoPath !== null) updateData.photoPath = savedPhotoPath;
+
+      const animal = await prisma.$transaction(async (tx) => {
+        const updated = await tx.animal.update({
+          where: { id },
+          data: updateData,
+        });
+
+        if (changedStatus) {
+          await tx.movement.create({
+            data: {
+              animalId: id,
+              type: 'STATUS_CHANGE',
+              fromStatus: existing.status,
+              toStatus: data.status!,
+              date: getTodayDateString(),
+              notes: data.statusNote ?? null,
+              userId: req.user!.id,
+            },
+          });
+        }
+
+        return updated;
+      });
+
+      const previousPhotoPath = existing.photoPath;
+      savedPhotoPath = null;
+      if (previousPhotoPath && previousPhotoPath !== animal.photoPath) {
+        removePhotoFromDisk(previousPhotoPath, uploadsDir);
+      }
+
+      res.status(200).json({ animal });
     } catch (err) {
       if (savedPhotoPath) {
         removePhotoFromDisk(savedPhotoPath, uploadsDir);
