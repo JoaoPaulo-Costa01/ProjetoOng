@@ -95,6 +95,33 @@ npm run user:create -w backend -- --name "Maria" --email maria@exemplo.com --pas
 └── package.json        # Workspaces (backend + frontend)
 ```
 
+## Publicação
+
+- **URL publicada:** _[colar a URL pública após o deploy no Render]_
+- **Provedor utilizado:** Render (plano gratuito para *Web Service* Node.js).
+
+### Passo a passo (Render)
+
+1. Crie um novo **Web Service** no [Render](https://render.com) conectado ao repositório no GitHub (`JoaoPaulo-Costa01/ProjetoOng`), selecionando o plano **Free**.
+2. Configure os comandos na raiz do projeto:
+   - **Build Command:** `npm install && npm run build`
+   - **Start Command:** `npm start`
+   - **Health Check Path:** `/api/health`
+3. Configure as variáveis de ambiente no painel do Render:
+   - `NODE_ENV=production`
+   - `DATABASE_URL=file:./prod.db`
+   - `JWT_SECRET=<chave-aleatoria-com-32-ou-mais-caracteres>`
+   - `CORS_ORIGIN=<url-publica-do-servico-no-render>`
+4. Após o deploy concluir, acesse `<URL>/api/health` (esperado `{"status":"ok"}`) e `<URL>/animals` pelo celular para validar o fallback do React Router.
+
+### ⚠️ Risco do disco efêmero (plano gratuito)
+
+Em hospedagem gratuita (como o Free Tier do Render), o sistema de arquivos é **efêmero** e o serviço entra em hibernação após 15 minutos de inatividade:
+
+- O banco **SQLite** e as fotos enviadas podem ser **apagados** sempre que o serviço reinicia, hiberna ou é republicado.
+- A primeira visita após inatividade pode levar cerca de **1 minuto** até o container acordar.
+- **Recomendações:** considere os dados online como descartáveis (use `npm run seed:demo` para repopular para demonstrações), registre os resultados de testes em formulário e no relatório (nunca apenas no banco) e acesse a URL alguns minutos antes de qualquer demonstração.
+
 ## Uso de IA
 
 Este projeto utiliza assistência de IA (Claude/Antigravity) para geração de código, com revisão e validação do autor. O uso é declarado com transparência no Diário de Bordo.
