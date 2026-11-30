@@ -81,6 +81,12 @@ const optionalNullableText = (max: number, maxMessage: string) =>
       value === undefined ? undefined : value.length > 0 ? value : null
     );
 
+const adoptionDateSchema = z
+  .string({ required_error: 'Informe a data de adoção' })
+  .trim()
+  .refine(isValidCalendarDate, 'Informe uma data de adoção válida (AAAA-MM-DD)')
+  .refine((date) => !isFutureDate(date), 'A data de adoção não pode ser futura');
+
 export const updateAnimalSchema = z.object({
   name: animalFields.name.optional(),
   species: animalFields.species.optional(),
@@ -95,6 +101,21 @@ export const updateAnimalSchema = z.object({
   statusNote: optionalNullableText(
     300,
     'O motivo da mudança deve ter no máximo 300 caracteres'
+  ),
+});
+
+export const adoptAnimalSchema = z.object({
+  adoptionDate: adoptionDateSchema,
+  notes: optionalNullableText(
+    300,
+    'As observações devem ter no máximo 300 caracteres'
+  ),
+});
+
+export const reactivateAnimalSchema = z.object({
+  notes: optionalNullableText(
+    300,
+    'O motivo da devolução deve ter no máximo 300 caracteres'
   ),
 });
 

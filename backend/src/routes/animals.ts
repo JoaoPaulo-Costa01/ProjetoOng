@@ -2,8 +2,10 @@ import { Router } from 'express';
 import { Prisma } from '@prisma/client';
 import prisma from '../config/database';
 import {
+  adoptAnimalSchema,
   createAnimalSchema,
   listAnimalsQuerySchema,
+  reactivateAnimalSchema,
   updateAnimalSchema,
 } from '../validators/animal';
 import {
@@ -163,6 +165,209 @@ export function createAnimalsRouter(uploadsDir: string): Router {
         animal: animalData,
         movements,
       });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post('/:id/adopt', async (req, res, next) => {
+    try {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id) || id <= 0) {
+        res.status(404).json({
+          error: {
+            code: 'NOT_FOUND',
+            message: 'Animal não encontrado',
+          },
+        });
+        return;
+      }
+
+      const parsed = adoptAnimalSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: parsed.error.issues[0]?.message ?? 'Dados inválidos',
+            details: parsed.error.issues.map((issue) => ({
+              field: issue.path.join('.'),
+              message: issue.message,
+            })),
+          },
+        });
+        return;
+      }
+
+      const { adoptionDate, notes } = parsed.data;
+      const result = await prisma.$transaction(async (tx) => {
+        const update = await tx.animal.updateMany({
+          where: {
+            id,
+            status: 'AVAILABLE',
+            entryDate: { lte: adoptionDate },
+          },
+          data: {
+            status: 'ADOPTED',
+            adoptionDate,
+          },
+        });
+
+        if (update.count === 0) {
+          const current = await tx.animal.findUnique({
+            where: { id },
+            select: { status: true, entryDate: true },
+          });
+          if (!current) return { kind: 'notFound' as const };
+          if (adoptionDate < current.entryDate) {
+            return { kind: 'invalidDate' as const };
+          }
+          return { kind: 'invalidStatus' as const, status: current.status };
+        }
+
+        await tx.movement.create({
+          data: {
+            animalId: id,
+            type: 'ADOPTION',
+            fromStatus: 'AVAILABLE',
+            toStatus: 'ADOPTED',
+            date: adoptionDate,
+            notes: notes ?? null,
+            userId: req.user!.id,
+          },
+        });
+
+        const animal = await tx.animal.findUniqueOrThrow({ where: { id } });
+        return { kind: 'adopted' as const, animal };
+      });
+
+      if (result.kind === 'notFound') {
+        res.status(404).json({
+          error: {
+            code: 'NOT_FOUND',
+            message: 'Animal não encontrado',
+          },
+        });
+        return;
+      }
+      if (result.kind === 'invalidDate') {
+        res.status(400).json({
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'A data de adoção não pode ser anterior à data de entrada',
+            details: [
+              {
+                field: 'adoptionDate',
+                message: 'A data de adoção não pode ser anterior à data de entrada',
+              },
+            ],
+          },
+        });
+        return;
+      }
+      if (result.kind === 'invalidStatus') {
+        const labels: Record<string, string> = {
+          AVAILABLE: 'Disponível',
+          IN_TREATMENT: 'Em tratamento',
+          ADOPTED: 'Adotado',
+        };
+        res.status(409).json({
+          error: {
+            code: 'INVALID_STATE',
+            message: `Só animais disponíveis podem ser adotados. Este animal está: ${labels[result.status] ?? result.status}.`,
+          },
+        });
+        return;
+      }
+
+      res.status(200).json({ animal: result.animal });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post('/:id/reactivate', async (req, res, next) => {
+    try {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id) || id <= 0) {
+        res.status(404).json({
+          error: {
+            code: 'NOT_FOUND',
+            message: 'Animal não encontrado',
+          },
+        });
+        return;
+      }
+
+      const parsed = reactivateAnimalSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: parsed.error.issues[0]?.message ?? 'Dados inválidos',
+            details: parsed.error.issues.map((issue) => ({
+              field: issue.path.join('.'),
+              message: issue.message,
+            })),
+          },
+        });
+        return;
+      }
+
+      const result = await prisma.$transaction(async (tx) => {
+        const update = await tx.animal.updateMany({
+          where: { id, status: 'ADOPTED' },
+          data: {
+            status: 'AVAILABLE',
+            adoptionDate: null,
+          },
+        });
+
+        if (update.count === 0) {
+          const current = await tx.animal.findUnique({
+            where: { id },
+            select: { id: true },
+          });
+          return current
+            ? { kind: 'invalidStatus' as const }
+            : { kind: 'notFound' as const };
+        }
+
+        await tx.movement.create({
+          data: {
+            animalId: id,
+            type: 'RETURN',
+            fromStatus: 'ADOPTED',
+            toStatus: 'AVAILABLE',
+            date: getTodayDateString(),
+            notes: parsed.data.notes ?? null,
+            userId: req.user!.id,
+          },
+        });
+
+        const animal = await tx.animal.findUniqueOrThrow({ where: { id } });
+        return { kind: 'reactivated' as const, animal };
+      });
+
+      if (result.kind === 'notFound') {
+        res.status(404).json({
+          error: {
+            code: 'NOT_FOUND',
+            message: 'Animal não encontrado',
+          },
+        });
+        return;
+      }
+      if (result.kind === 'invalidStatus') {
+        res.status(409).json({
+          error: {
+            code: 'INVALID_STATE',
+            message: 'Só animais adotados podem ser reativados.',
+          },
+        });
+        return;
+      }
+
+      res.status(200).json({ animal: result.animal });
     } catch (err) {
       next(err);
     }
