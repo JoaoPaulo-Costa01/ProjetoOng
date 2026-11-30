@@ -6,11 +6,21 @@ export function Layout({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState<string | null>(null);
 
   async function handleLogout() {
     setLoggingOut(true);
-    await logout();
-    navigate('/login', { replace: true });
+    setLogoutError(null);
+    try {
+      await logout();
+      navigate('/login', { replace: true });
+    } catch (error) {
+      setLogoutError(
+        error instanceof Error ? error.message : 'Não foi possível sair do sistema.'
+      );
+    } finally {
+      setLoggingOut(false);
+    }
   }
 
   return (
@@ -33,7 +43,21 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      <main className="container">{children}</main>
+      <main className="container">
+        {logoutError && (
+          <div className="state-card" role="alert">
+            <p className="error-message">{logoutError}</p>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={handleLogout}
+            >
+              Tentar de novo
+            </button>
+          </div>
+        )}
+        {children}
+      </main>
     </div>
   );
 }

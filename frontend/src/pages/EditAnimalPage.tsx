@@ -1,6 +1,14 @@
-import { ChangeEvent, FormEvent, useCallback, useEffect, useState } from 'react';
+import {
+  ChangeEvent,
+  FormEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Layout } from '../components/Layout';
+import { apiFetch } from '../utils/api';
 import {
   Animal,
   AnimalSex,
@@ -43,13 +51,14 @@ export function EditAnimalPage() {
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
   const loadAnimal = useCallback(async () => {
     setLoading(true);
     setNotFound(false);
     setSubmitError(null);
     try {
-      const res = await fetch(`/api/animals/${id}`, {
+      const res = await apiFetch(`/api/animals/${id}`, {
         credentials: 'include',
       });
       if (res.status === 404) {
@@ -166,7 +175,7 @@ export function EditAnimalPage() {
       }
       if (photo) formData.append('photo', photo);
 
-      const res = await fetch(`/api/animals/${id}`, {
+      const res = await apiFetch(`/api/animals/${id}`, {
         method: 'PATCH',
         credentials: 'include',
         body: formData,
@@ -193,8 +202,12 @@ export function EditAnimalPage() {
           flashMessage: 'Alterações salvas',
         },
       });
-    } catch {
-      setSubmitError('Erro de conexão ao salvar. Seus dados foram mantidos.');
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : 'Erro de conexão ao salvar. Seus dados foram mantidos.'
+      );
     } finally {
       setSubmitting(false);
     }
@@ -247,7 +260,7 @@ export function EditAnimalPage() {
         </Link>
       </div>
 
-      <form onSubmit={handleSubmit} className="card form" noValidate>
+      <form ref={formRef} onSubmit={handleSubmit} className="card form" noValidate>
         <div className="field">
           <label htmlFor="photo">Foto do animal (opcional, até 2 MB)</label>
           <input
@@ -453,7 +466,19 @@ export function EditAnimalPage() {
           {fieldErrors.notes && <p className="field-error" role="alert">{fieldErrors.notes}</p>}
         </div>
 
-        {submitError && <p className="error-message" role="alert">{submitError}</p>}
+        {submitError && (
+          <div className="state-card" role="alert">
+            <p className="error-message">{submitError}</p>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => formRef.current?.requestSubmit()}
+              disabled={submitting}
+            >
+              Tentar de novo
+            </button>
+          </div>
+        )}
         <button type="submit" className="btn-primary" disabled={submitting}>
           {submitting ? 'Salvando...' : 'Salvar alterações'}
         </button>

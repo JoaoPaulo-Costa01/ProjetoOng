@@ -1,20 +1,23 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
 export function LoginPage() {
-  const { user, loading, login } = useAuth();
+  const { user, loading, sessionError, login, retrySession } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
   if (loading) {
     return (
       <main className="page-center" aria-busy="true">
-        <p className="loading-text">Carregando...</p>
+        <p className="loading-text">
+          Acordando o sistema, pode levar alguns segundos...
+        </p>
       </main>
     );
   }
@@ -50,7 +53,19 @@ export function LoginPage() {
         <h1 id="login-title">Entrar no sistema</h1>
         <p className="subtitle">Cadastro e acompanhamento de animais para adoção</p>
 
-        <form onSubmit={handleSubmit} className="form" noValidate>
+        <form ref={formRef} onSubmit={handleSubmit} className="form" noValidate>
+          {sessionError && (
+            <div className="state-card" role="alert">
+              <p className="error-message">{sessionError}</p>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={retrySession}
+              >
+                Tentar de novo
+              </button>
+            </div>
+          )}
           <div className="field">
             <label htmlFor="email">E-mail</label>
             <input
@@ -80,9 +95,16 @@ export function LoginPage() {
           </div>
 
           {error && (
-            <p className="error-message" role="alert">
-              {error}
-            </p>
+            <div className="state-card" role="alert">
+              <p className="error-message">{error}</p>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => formRef.current?.requestSubmit()}
+              >
+                Tentar de novo
+              </button>
+            </div>
           )}
 
           <button type="submit" className="btn-primary" disabled={submitting}>

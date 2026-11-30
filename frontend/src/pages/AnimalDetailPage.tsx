@@ -1,6 +1,13 @@
-import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  FormEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { Layout } from '../components/Layout';
+import { apiFetch } from '../utils/api';
 import {
   Animal,
   AnimalMovement,
@@ -51,6 +58,7 @@ export function AnimalDetailPage() {
   const reactivateButtonRef = useRef<HTMLButtonElement>(null);
   const adoptionDateRef = useRef<HTMLInputElement>(null);
   const returnNotesRef = useRef<HTMLTextAreaElement>(null);
+  const dialogFormRef = useRef<HTMLFormElement>(null);
   const returnFocusRef = useRef<HTMLButtonElement | null>(null);
 
   const flashMessage = state?.flashMessage;
@@ -61,7 +69,7 @@ export function AnimalDetailPage() {
     setError(null);
 
     try {
-      const res = await fetch(`/api/animals/${id}`, {
+      const res = await apiFetch(`/api/animals/${id}`, {
         credentials: 'include',
       });
 
@@ -131,7 +139,7 @@ export function AnimalDetailPage() {
     try {
       const body: { adoptionDate: string; notes?: string } = { adoptionDate };
       if (actionNotes.trim()) body.notes = actionNotes.trim();
-      const res = await fetch(`/api/animals/${id}/adopt`, {
+      const res = await apiFetch(`/api/animals/${id}/adopt`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -161,7 +169,7 @@ export function AnimalDetailPage() {
     try {
       const body: { notes?: string } = {};
       if (actionNotes.trim()) body.notes = actionNotes.trim();
-      const res = await fetch(`/api/animals/${id}/reactivate`, {
+      const res = await apiFetch(`/api/animals/${id}/reactivate`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -250,6 +258,14 @@ export function AnimalDetailPage() {
             </>
           )}
         </p>
+      )}
+      {error && animal && (
+        <div className="state-card" role="alert">
+          <p className="error-message">{error}</p>
+          <button type="button" className="btn-secondary" onClick={loadDetail}>
+            Tentar de novo
+          </button>
+        </div>
       )}
 
       <div className="page-header">
@@ -396,7 +412,7 @@ export function AnimalDetailPage() {
             }}
           >
             {dialog === 'adopt' ? (
-              <form className="form" onSubmit={handleAdopt}>
+              <form ref={dialogFormRef} className="form" onSubmit={handleAdopt}>
                 <h2 id="animal-action-title">Marcar como adotado</h2>
                 <div className="field">
                   <label htmlFor="adoptionDate">Data de adoção *</label>
@@ -426,7 +442,19 @@ export function AnimalDetailPage() {
                     disabled={actionSubmitting}
                   />
                 </div>
-                {actionError && <p className="error-message" role="alert">{actionError}</p>}
+                {actionError && (
+                  <div className="state-card" role="alert">
+                    <p className="error-message">{actionError}</p>
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      onClick={() => dialogFormRef.current?.requestSubmit()}
+                      disabled={actionSubmitting}
+                    >
+                      Tentar de novo
+                    </button>
+                  </div>
+                )}
                 <div className="dialog-actions">
                   <button
                     type="button"
@@ -442,7 +470,7 @@ export function AnimalDetailPage() {
                 </div>
               </form>
             ) : (
-              <form className="form" onSubmit={handleReactivate}>
+              <form ref={dialogFormRef} className="form" onSubmit={handleReactivate}>
                 <h2 id="animal-action-title">Reativar (devolução)</h2>
                 <div className="field">
                   <label htmlFor="returnNotes">Motivo da devolução (opcional)</label>
@@ -459,7 +487,19 @@ export function AnimalDetailPage() {
                     disabled={actionSubmitting}
                   />
                 </div>
-                {actionError && <p className="error-message" role="alert">{actionError}</p>}
+                {actionError && (
+                  <div className="state-card" role="alert">
+                    <p className="error-message">{actionError}</p>
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      onClick={() => dialogFormRef.current?.requestSubmit()}
+                      disabled={actionSubmitting}
+                    >
+                      Tentar de novo
+                    </button>
+                  </div>
+                )}
                 <div className="dialog-actions">
                   <button
                     type="button"
