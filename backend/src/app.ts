@@ -6,12 +6,15 @@ import path from 'path';
 import { env } from './config/env';
 import { healthRouter } from './routes/health';
 import { createAuthRouter } from './routes/auth';
+import { createAnimalsRouter } from './routes/animals';
+import { requireAuth } from './middleware/require-auth';
 import { errorHandler } from './middleware/error-handler';
 import { RateLimitOptions } from './middleware/rate-limit';
 
 export interface AppOptions {
   isProduction?: boolean;
   frontendDistPath?: string;
+  uploadsDir?: string;
   loginRateLimit?: RateLimitOptions;
 }
 
@@ -20,6 +23,8 @@ export function createApp(options: AppOptions = {}): Express {
   const isProduction = options.isProduction ?? env.NODE_ENV === 'production';
   const frontendDistPath =
     options.frontendDistPath ?? path.resolve(__dirname, '../../frontend/dist');
+  const uploadsDir =
+    options.uploadsDir ?? path.resolve(__dirname, '../uploads');
 
   app.set('trust proxy', 1);
 
@@ -45,6 +50,10 @@ export function createApp(options: AppOptions = {}): Express {
       loginRateLimit: options.loginRateLimit,
     })
   );
+  app.use('/api/animals', requireAuth, createAnimalsRouter(uploadsDir));
+
+  // Protected uploads
+  app.use('/uploads', requireAuth, express.static(uploadsDir));
 
   // API 404 handler (always JSON)
   app.use('/api', (_req, res) => {

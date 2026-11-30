@@ -3,6 +3,8 @@ import { AuthProvider } from './contexts/AuthContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { LoginPage } from './pages/LoginPage';
 import { AnimalsPage } from './pages/AnimalsPage';
+import { NewAnimalPage } from './pages/NewAnimalPage';
+import { AnimalDetailPage } from './pages/AnimalDetailPage';
 
 function App() {
   return (
@@ -13,9 +15,9 @@ function App() {
 
           <Route element={<ProtectedRoute />}>
             <Route path="/animals" element={<AnimalsPage />} />
-            <Route path="/animals/new" element={<AnimalsPage />} />
-            <Route path="/animals/:id" element={<AnimalsPage />} />
-            <Route path="/animals/:id/edit" element={<AnimalsPage />} />
+            <Route path="/animals/new" element={<NewAnimalPage />} />
+            <Route path="/animals/:id" element={<AnimalDetailPage />} />
+            <Route path="/animals/:id/edit" element={<AnimalDetailPage />} />
           </Route>
 
           <Route path="/" element={<Navigate to="/animals" replace />} />

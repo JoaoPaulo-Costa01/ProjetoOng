@@ -1,8 +1,10 @@
 import { Request, Response, NextFunction } from 'express';
+import { env } from '../config/env';
 
 export interface RateLimitOptions {
   maxAttempts?: number;
   windowMs?: number;
+  enabled?: boolean;
 }
 
 interface AttemptEntry {
@@ -11,11 +13,17 @@ interface AttemptEntry {
 }
 
 export function createLoginRateLimiter(options: RateLimitOptions = {}) {
+  const enabled = options.enabled ?? env.NODE_ENV !== 'development';
   const maxAttempts = options.maxAttempts ?? 10;
   const windowMs = options.windowMs ?? 15 * 60 * 1000;
   const attempts = new Map<string, AttemptEntry>();
 
   return (req: Request, res: Response, next: NextFunction): void => {
+    if (!enabled) {
+      next();
+      return;
+    }
+
     const key = req.ip || 'unknown';
     const now = Date.now();
     const current = attempts.get(key);

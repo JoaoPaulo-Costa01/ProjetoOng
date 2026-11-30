@@ -50,6 +50,6 @@ describe('T-DEP-01: Produção - front estático, fallback SPA e 404 JSON em /ap
   it('rota /uploads/inexistente não cai no fallback de index.html', async () => {
     const response = await request(prodApp).get('/uploads/inexistente.jpg');
 
-    expect(response.status).toBe(404);
+    expect(response.status).toBe(401);
   });
 });
