@@ -63,3 +63,41 @@ export const createAnimalSchema = z
       });
     }
   });
+
+const optionalQueryEnum = <T extends [string, ...string[]]>(
+  values: T,
+  message: string
+) =>
+  z.preprocess(
+    (val) => (val === '' || val === undefined ? undefined : val),
+    z.enum(values, { errorMap: () => ({ message }) }).optional()
+  );
+
+export const listAnimalsQuerySchema = z.object({
+  status: optionalQueryEnum(
+    ['AVAILABLE', 'IN_TREATMENT', 'ADOPTED'],
+    'Status inválido'
+  ),
+  species: optionalQueryEnum(['DOG', 'CAT', 'OTHER'], 'Espécie inválida'),
+  q: z
+    .string()
+    .trim()
+    .max(60, 'A busca deve ter no máximo 60 caracteres')
+    .optional()
+    .transform((val) => (val && val.length > 0 ? val : undefined)),
+  page: z.preprocess(
+    (val) => (val === '' || val === undefined ? 1 : Number(val)),
+    z
+      .number({ invalid_type_error: 'Página inválida' })
+      .int('Página inválida')
+      .min(1, 'Página deve ser no mínimo 1')
+  ),
+  pageSize: z.preprocess(
+    (val) => (val === '' || val === undefined ? 20 : Number(val)),
+    z
+      .number({ invalid_type_error: 'Tamanho de página inválido' })
+      .int('Tamanho de página inválido')
+      .min(1, 'Tamanho de página deve ser entre 1 e 50')
+      .max(50, 'Tamanho de página deve ser entre 1 e 50')
+  ),
+});
