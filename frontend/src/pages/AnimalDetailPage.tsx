@@ -140,6 +140,9 @@ export function AnimalDetailPage() {
         <Link to="/animals" className="btn-secondary">
           Voltar para a lista
         </Link>
+        <Link to={`/animals/${animal.id}/edit`} className="btn-primary btn-inline">
+          Editar
+        </Link>
       </div>
 
       <div className="card detail-card">

@@ -5,6 +5,7 @@ import { LoginPage } from './pages/LoginPage';
 import { AnimalsPage } from './pages/AnimalsPage';
 import { NewAnimalPage } from './pages/NewAnimalPage';
 import { AnimalDetailPage } from './pages/AnimalDetailPage';
+import { EditAnimalPage } from './pages/EditAnimalPage';
 
 function App() {
   return (
@@ -16,8 +17,8 @@ function App() {
           <Route element={<ProtectedRoute />}>
             <Route path="/animals" element={<AnimalsPage />} />
             <Route path="/animals/new" element={<NewAnimalPage />} />
+            <Route path="/animals/:id/edit" element={<EditAnimalPage />} />
             <Route path="/animals/:id" element={<AnimalDetailPage />} />
-            <Route path="/animals/:id/edit" element={<AnimalDetailPage />} />
           </Route>
 
           <Route path="/" element={<Navigate to="/animals" replace />} />
