@@ -27,12 +27,24 @@ export function createApp(options: AppOptions = {}): Express {
     options.uploadsDir ?? path.resolve(__dirname, '../uploads');
 
   app.set('trust proxy', 1);
+  app.use((req, res, next) => {
+    const startedAt = Date.now();
+    const requestPath = req.originalUrl.split('?')[0];
+    res.on('finish', () => {
+      console.info(
+        `${req.method} ${requestPath} ${res.statusCode} ${Date.now() - startedAt}ms`
+      );
+    });
+    next();
+  });
 
   // Security
   app.use(helmet());
   app.use(
     cors({
-      origin: env.CORS_ORIGIN,
+      origin: (origin, callback) => {
+        callback(null, origin === env.CORS_ORIGIN);
+      },
       credentials: true,
     })
   );

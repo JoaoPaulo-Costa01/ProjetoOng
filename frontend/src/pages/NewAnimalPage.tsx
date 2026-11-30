@@ -1,6 +1,7 @@
-import { ChangeEvent, FormEvent, useEffect, useState } from 'react';
+import { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Layout } from '../components/Layout';
+import { apiFetch } from '../utils/api';
 
 type Species = 'DOG' | 'CAT' | 'OTHER';
 type Size = 'SMALL' | 'MEDIUM' | 'LARGE';
@@ -32,6 +33,7 @@ export function NewAnimalPage() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     return () => {
@@ -117,7 +119,7 @@ export function NewAnimalPage() {
       if (notes.trim()) formData.append('notes', notes.trim());
       if (photo) formData.append('photo', photo);
 
-      const res = await fetch('/api/animals', {
+      const res = await apiFetch('/api/animals', {
         method: 'POST',
         credentials: 'include',
         body: formData,
@@ -148,8 +150,12 @@ export function NewAnimalPage() {
           flashMessage: 'Animal cadastrado',
         },
       });
-    } catch {
-      setSubmitError('Erro de conexão ao cadastrar. Seus dados foram mantidos.');
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : 'Erro de conexão ao cadastrar. Seus dados foram mantidos.'
+      );
     } finally {
       setSubmitting(false);
     }
@@ -164,7 +170,7 @@ export function NewAnimalPage() {
         </Link>
       </div>
 
-      <form onSubmit={handleSubmit} className="card form" noValidate>
+      <form ref={formRef} onSubmit={handleSubmit} className="card form" noValidate>
         <div className="field">
           <label htmlFor="photo">Foto do animal (opcional, até 2 MB)</label>
           <input
@@ -401,9 +407,17 @@ export function NewAnimalPage() {
         </div>
 
         {submitError && (
-          <p className="error-message" role="alert">
-            {submitError}
-          </p>
+          <div className="state-card" role="alert">
+            <p className="error-message">{submitError}</p>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => formRef.current?.requestSubmit()}
+              disabled={submitting}
+            >
+              Tentar de novo
+            </button>
+          </div>
         )}
 
         <button type="submit" className="btn-primary" disabled={submitting}>

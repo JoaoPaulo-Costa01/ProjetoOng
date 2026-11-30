@@ -11,12 +11,12 @@ const EIGHT_HOURS_MS = 8 * 60 * 60 * 1000;
 
 const loginSchema = z.object({
   email: z
-    .string({ required_error: 'Informe o e-mail' })
+    .string({ error: 'Informe o e-mail' })
     .trim()
     .toLowerCase()
     .email('Informe um e-mail válido'),
   password: z
-    .string({ required_error: 'Informe a senha' })
+    .string({ error: 'Informe a senha' })
     .min(1, 'Informe a senha'),
 });
 

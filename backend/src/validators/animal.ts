@@ -29,21 +29,21 @@ const optionalIntField = (min: number, max: number, label: string) =>
     });
 
 const nameSchema = z
-  .string({ required_error: 'Informe o nome (2 a 60 letras)' })
+  .string({ error: 'Informe o nome (2 a 60 letras)' })
   .trim()
   .min(2, 'Informe o nome (2 a 60 letras)')
   .max(60, 'Informe o nome (2 a 60 letras)');
 const speciesSchema = z.enum(['DOG', 'CAT', 'OTHER'], {
-  errorMap: () => ({ message: 'Selecione a espécie' }),
+  error: 'Selecione a espécie',
 });
 const sizeSchema = z.enum(['SMALL', 'MEDIUM', 'LARGE'], {
-  errorMap: () => ({ message: 'Selecione o porte' }),
+  error: 'Selecione o porte',
 });
 const sexSchema = z.enum(['MALE', 'FEMALE'], {
-  errorMap: () => ({ message: 'Selecione o sexo' }),
+  error: 'Selecione o sexo',
 });
 const entryDateSchema = z
-  .string({ required_error: 'Informe a data de entrada' })
+  .string({ error: 'Informe a data de entrada' })
   .trim()
   .refine(isValidCalendarDate, 'Informe uma data de entrada válida (AAAA-MM-DD)')
   .refine((d) => !isFutureDate(d), 'A data de entrada não pode ser futura');
@@ -82,7 +82,7 @@ const optionalNullableText = (max: number, maxMessage: string) =>
     );
 
 const adoptionDateSchema = z
-  .string({ required_error: 'Informe a data de adoção' })
+  .string({ error: 'Informe a data de adoção' })
   .trim()
   .refine(isValidCalendarDate, 'Informe uma data de adoção válida (AAAA-MM-DD)')
   .refine((date) => !isFutureDate(date), 'A data de adoção não pode ser futura');
@@ -125,7 +125,7 @@ const optionalQueryEnum = <T extends [string, ...string[]]>(
 ) =>
   z.preprocess(
     (val) => (val === '' || val === undefined ? undefined : val),
-    z.enum(values, { errorMap: () => ({ message }) }).optional()
+    z.enum(values, { error: message }).optional()
   );
 
 export const listAnimalsQuerySchema = z.object({
@@ -143,14 +143,14 @@ export const listAnimalsQuerySchema = z.object({
   page: z.preprocess(
     (val) => (val === '' || val === undefined ? 1 : Number(val)),
     z
-      .number({ invalid_type_error: 'Página inválida' })
+      .number({ error: 'Página inválida' })
       .int('Página inválida')
       .min(1, 'Página deve ser no mínimo 1')
   ),
   pageSize: z.preprocess(
     (val) => (val === '' || val === undefined ? 20 : Number(val)),
     z
-      .number({ invalid_type_error: 'Tamanho de página inválido' })
+      .number({ error: 'Tamanho de página inválido' })
       .int('Tamanho de página inválido')
       .min(1, 'Tamanho de página deve ser entre 1 e 50')
       .max(50, 'Tamanho de página deve ser entre 1 e 50')

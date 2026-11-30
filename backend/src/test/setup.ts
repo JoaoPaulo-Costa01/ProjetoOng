@@ -18,9 +18,6 @@ beforeAll(() => {
 });
 
 afterAll(async () => {
-  const { PrismaClient } = await import('@prisma/client');
-  const prisma = new PrismaClient({
-    datasources: { db: { url: 'file:./test.db' } },
-  });
+  const { default: prisma } = await import('../config/database');
   await prisma.$disconnect();
 });

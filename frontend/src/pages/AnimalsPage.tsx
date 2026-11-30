@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Layout } from '../components/Layout';
+import { apiFetch } from '../utils/api';
 import {
   Animal,
   AnimalSpecies,
@@ -43,6 +44,7 @@ export function AnimalsPage() {
   const [totalPages, setTotalPages] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [summaryError, setSummaryError] = useState<string | null>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -54,16 +56,21 @@ export function AnimalsPage() {
   }, [searchInput]);
 
   const loadSummary = useCallback(async () => {
+    setSummaryError(null);
     try {
-      const res = await fetch('/api/animals/summary', {
+      const res = await apiFetch('/api/animals/summary', {
         credentials: 'include',
       });
-      if (res.ok) {
-        const data = (await res.json()) as AnimalsSummary;
-        setSummary(data);
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        throw new Error(data?.error?.message ?? 'Não foi possível carregar o painel.');
       }
-    } catch {
-      // Summary error does not block retrying the list
+      const data = (await res.json()) as AnimalsSummary;
+      setSummary(data);
+    } catch (err) {
+      setSummaryError(
+        err instanceof Error ? err.message : 'Erro ao carregar o painel.'
+      );
     }
   }, []);
 
@@ -78,7 +85,7 @@ export function AnimalsPage() {
       if (debouncedQuery) params.set('q', debouncedQuery);
       params.set('page', String(page));
 
-      const res = await fetch(`/api/animals?${params.toString()}`, {
+      const res = await apiFetch(`/api/animals?${params.toString()}`, {
         credentials: 'include',
       });
 
@@ -185,6 +192,14 @@ export function AnimalsPage() {
           </strong>
         </button>
       </section>
+      {summaryError && (
+        <div className="state-card" role="alert">
+          <p className="error-message">{summaryError}</p>
+          <button type="button" className="btn-secondary" onClick={loadSummary}>
+            Tentar de novo
+          </button>
+        </div>
+      )}
 
       <section className="card filters-card" aria-label="Filtros">
         <div className="choice-group" role="group" aria-label="Filtrar por situação">
