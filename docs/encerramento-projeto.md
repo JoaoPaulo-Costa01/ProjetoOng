@@ -16,7 +16,7 @@ Por decisão do autor, não serão feitos CT01–CT05 manuais na URL publicada, 
 
 ## Ainda necessário para concluir a entrega
 
-1. Publicar o serviço e preencher a URL real no README e no diário. O passo a passo existente usa Render: a aplicação é um Express único com SQLite em arquivo. Vercel usa execução serverless e não é a opção descrita; seria necessário adaptar o backend e resolver a persistência do banco antes de escolhê-la.
+1. Publicar na Vercel, conforme escolha do autor, e preencher a URL real no README e no diário. O código atual ainda não está configurado para Vercel: não há `vercel.json`, o servidor Express chama `listen` e banco/fotos usam arquivos locais. Antes do deploy, adaptar o backend ao runtime da Vercel e escolher armazenamento persistente para o banco e as fotos. O passo a passo atual do README descreve Render e precisará ser substituído após validar a configuração da Vercel.
 2. Gerar e revisar o relatório D5, incluindo indicadores disponíveis, mudança de escopo do RF05, limitações, validações automatizadas, itens manuais dispensados e ausência do teste com participantes.
 3. Preparar o pitch e o vídeo de contingência do D6.
 4. Atualizar este registro e o diário com a URL publicada e as entregas reais de D5/D6.
