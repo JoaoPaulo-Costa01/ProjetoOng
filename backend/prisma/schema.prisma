@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int        @id @default(autoincrement())
+  name         String
+  email        String     @unique
+  passwordHash String
+  role         String     @default("VOLUNTEER")
+  createdAt    DateTime   @default(now())
+  animals      Animal[]
+  movements    Movement[]
+}
+
+model Animal {
+  id              Int        @id @default(autoincrement())
+  name            String
+  species         String     // DOG | CAT | OTHER
+  breed           String?
+  approxAgeMonths Int
+  size            String     // SMALL | MEDIUM | LARGE
+  sex             String     // MALE | FEMALE
+  photoPath       String?
+  entryDate       String     // YYYY-MM-DD
+  status          String     @default("AVAILABLE") // AVAILABLE | IN_TREATMENT | ADOPTED
+  adoptionDate    String?    // YYYY-MM-DD
+  notes           String?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  createdById     Int
+  createdBy       User       @relation(fields: [createdById], references: [id])
+  movements       Movement[]
+}
+
+model Movement {
+  id         Int      @id @default(autoincrement())
+  animalId   Int
+  type       String   // ENTRY | STATUS_CHANGE | ADOPTION | RETURN
+  fromStatus String?
+  toStatus   String?
+  date       String   // YYYY-MM-DD
+  notes      String?
+  userId     Int
+  createdAt  DateTime @default(now())
+  animal     Animal   @relation(fields: [animalId], references: [id])
+  user       User     @relation(fields: [userId], references: [id])
+}
