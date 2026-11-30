@@ -5,11 +5,14 @@ import helmet from 'helmet';
 import path from 'path';
 import { env } from './config/env';
 import { healthRouter } from './routes/health';
+import { createAuthRouter } from './routes/auth';
 import { errorHandler } from './middleware/error-handler';
+import { RateLimitOptions } from './middleware/rate-limit';
 
 export interface AppOptions {
   isProduction?: boolean;
   frontendDistPath?: string;
+  loginRateLimit?: RateLimitOptions;
 }
 
 export function createApp(options: AppOptions = {}): Express {
@@ -17,6 +20,8 @@ export function createApp(options: AppOptions = {}): Express {
   const isProduction = options.isProduction ?? env.NODE_ENV === 'production';
   const frontendDistPath =
     options.frontendDistPath ?? path.resolve(__dirname, '../../frontend/dist');
+
+  app.set('trust proxy', 1);
 
   // Security
   app.use(helmet());
@@ -33,6 +38,13 @@ export function createApp(options: AppOptions = {}): Express {
 
   // API Routes
   app.use('/api', healthRouter);
+  app.use(
+    '/api/auth',
+    createAuthRouter({
+      isProduction,
+      loginRateLimit: options.loginRateLimit,
+    })
+  );
 
   // API 404 handler (always JSON)
   app.use('/api', (_req, res) => {

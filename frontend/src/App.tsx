@@ -1,14 +1,28 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import Home from './pages/Home';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './contexts/AuthContext';
+import { ProtectedRoute } from './components/ProtectedRoute';
+import { LoginPage } from './pages/LoginPage';
+import { AnimalsPage } from './pages/AnimalsPage';
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/animals" element={<Home />} />
-      </Routes>
-    </BrowserRouter>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+
+          <Route element={<ProtectedRoute />}>
+            <Route path="/animals" element={<AnimalsPage />} />
+            <Route path="/animals/new" element={<AnimalsPage />} />
+            <Route path="/animals/:id" element={<AnimalsPage />} />
+            <Route path="/animals/:id/edit" element={<AnimalsPage />} />
+          </Route>
+
+          <Route path="/" element={<Navigate to="/animals" replace />} />
+          <Route path="*" element={<Navigate to="/animals" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
 
