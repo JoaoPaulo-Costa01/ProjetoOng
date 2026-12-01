@@ -4,8 +4,8 @@
 |---|---|
 | Projeto | Sistema de Cadastro e Acompanhamento de Animais para Adoção |
 | Autor e responsável | João Paulo Oliveira da Costa |
-| Repositório | _[colar o link do GitHub]_ |
-| URL publicada | _[colar o link do sistema online]_ |
+| Repositório | https://github.com/JoaoPaulo-Costa01/ProjetoOng |
+| URL publicada | Pendente de publicação na Vercel |
 
 ## Como usar este diário
 
@@ -21,10 +21,10 @@
 
 | Data | Sprint/fase | Atividade | Responsável | Evidência (commit / print) | Problema/ajuste | Uso de IA |
 |---|---|---|---|---|---|---|
-| __/__/__ | Sprint 1 | PRD 01 — Setup do projeto e banco de dados | João Paulo Oliveira da Costa | commit: ____ · tag `v0.1-setup` · print: ____ | | |
-| __/__/__ | Sprint 1 | PRD 02 — Deploy inicial (esqueleto publicado) | João Paulo Oliveira da Costa | commit: ____ · tag `v0.2-deploy` · print: ____ | | |
-| __/__/__ | Sprint 1 | PRD 03 — Autenticação (US06, CT01) | João Paulo Oliveira da Costa | commit: ____ · tag `v0.3-autenticacao` · print: ____ | | |
-| __/__/__ | Sprint 2 | PRD 04 — Cadastro de animal (US01, CT02) | João Paulo Oliveira da Costa | commit: ____ · tag `v0.4-cadastro` · print: ____ | | |
+| 30/11/2026 | Sprint 1 | PRD 01 — Setup do projeto e banco de dados | João Paulo Oliveira da Costa | commits `e10a6ce`, `8186647`, `10e4a8d`, `b05e1fe`, `151c4a3`, `81f814a`, `d3c711c` · PR #1 · tag `v0.1-setup` · prints não localizados (pendentes) | Ajustei o carregamento do `.env` da raiz para o backend no workspace (`d3c711c`). | Usei IA para implementar e testar; acompanhei os testes e revisei a estrutura. |
+| 30/11/2026 | Sprint 1 | PRD 02 — Deploy inicial (esqueleto de produção) | João Paulo Oliveira da Costa | commits `a7fdd68`, `00e4bc6`, `e81aacc`, `5ae5bec` · PR #2 · tag `v0.2-deploy` · prints não localizados (pendentes) | Preparei o Express para servir o front e documentei o deploy. A publicação real ainda está pendente; vou usar a Vercel e falta adaptar a configuração. | Usei IA para implementação, testes e documentação; conferi os testes automatizados. |
+| 30/11/2026 | Sprint 1 | PRD 03 — Autenticação (US06, CT01) | João Paulo Oliveira da Costa | commits `ee668c8`, `84770c8`, `1a36f62`, `241b0ce`, `352d8e4` · PR #3 · tag `v0.3-autenticacao` · prints não localizados (pendentes) | Ajustei o limite de tentativas para não bloquear o desenvolvimento local (`352d8e4`). | Usei IA para implementar login, sessão e testes; revisei os fluxos e rodei as verificações. |
+| 30/11/2026 | Sprint 2 | PRD 04 — Cadastro de animal (US01, CT02) | João Paulo Oliveira da Costa | commits `ab2da22`, `853f9bb`, `1883528`, `64bf7e8` · PR #4 · tag `v0.4-cadastro` · prints não localizados (pendentes) | Mantive a criação do animal e da movimentação de entrada na mesma transação; upload tem validação de tipo e tamanho. | Usei IA para implementação e testes; revisei as regras do cadastro e executei a suíte automatizada. |
 | 30/11/2026 | Sprint 2 | PRD 05 — Listagem, filtros e painel (US02, US05, CT03) | João Paulo Oliveira da Costa | commits `258e5d5`, `40d87be`, `9d7d79b` · tag `v0.5-listagem` · print: pendente (validação visual manual) | `npm run check`: lint, build e 25 testes aprovados | Implementação e testes feitos com IA; revisão e execução das verificações também assistidas por IA. |
 | 30/11/2026 | Sprint 3 | PRD 06 — Edição de animal (US04, CT05) | João Paulo Oliveira da Costa | branch `feat/06-edicao-animal` · commit `a9b7b7e` · tag `v0.6-edicao` · `npm run check` (32 testes) · prints manuais pendentes | US04 não inclui peso nem vacinação; RF05 permanece fora do MVP, conforme decisão de escopo para registrar no D5. | Implementação e testes feitos com assistência de IA; revisão e verificações também assistidas por IA. |
 | 30/11/2026 | Sprint 3 | PRD 07 — Marcar como adotado e reativar (US03, CT04) | João Paulo Oliveira da Costa | branch `feat/07-marcar-adotado` · tag `v0.7-adocao` · `npm run check` (41 testes) · prints e gravação manual pendentes | RF05 (peso e vacinação) continua fora do escopo do MVP, conforme decisão registrada para o D5. | Implementação e testes feitos com assistência de IA; revisão e verificações também assistidas por IA. |
@@ -45,7 +45,7 @@ _Acrescente linhas para ajustes, correções de bugs, reuniões e qualquer outra
 | 30/11/2026 | Banco de dados: SQLite com Prisma | Simples para MVP e demonstração, sem servidor de banco para manter. Limitação: disco efêmero em hospedagem gratuita (PRD 02). |
 | 30/11/2026 | Publicação em serviço gratuito online | Necessária para que os testadores acessem pelo celular e para a demonstração do D6. |
 | 30/11/2026 | Escopo do MVP: login, cadastro, listagem com filtros, painel de contagem, edição, adoção e devolução | Cobre o fluxo ponta a ponta definido no D2. |
-| 30/11/2026 | **Mudança de escopo:** histórico de vacinação e saúde (RF05) fica **fora** do MVP | Reduzir risco de atraso. Deve ser registrada no relatório (D5) como mudança de escopo e como próximo passo. |
+| 30/11/2026 | **Mudança de escopo:** histórico de vacinação e saúde (RF05) fica **fora** do MVP | Quis manter um MVP enxuto e entregar primeiro o fluxo principal de cadastro e adoção. RF05 exigiria modelagem, telas e manutenção de registros de saúde/vacinas, aumentando o escopo e o risco de atraso; fica como evolução futura a registrar no D5. |
 | 30/11/2026 | **Simplificação por falta de tempo:** PRDs enxutos; sem controle de edição simultânea, sem limite geral de requisições e sem modo offline | Prazo curto para entregar o MVP. O sistema tolera conexão ruim, mas não funciona offline (declarar no D5). |
 | 30/11/2026 | **Validação sem ONG:** o teste de usabilidade será feito com pelo menos 5 pessoas (colegas ou familiares) | Não haverá contato com ONG. Declarar no relatório quem foram os participantes e que não são voluntários de uma ONG. |
 | 30/11/2026 | **Validações manuais dispensadas pelo autor:** CT01–CT05 na URL publicada, fluxo manual PRD 07, Lighthouse, verificação de telas/conexão e teste com cinco pessoas não serão executados nesta etapa | Não inventar resultados nem evidências; declarar a decisão e a limitação no D5. |
@@ -61,9 +61,28 @@ _Acrescente linhas para ajustes, correções de bugs, reuniões e qualquer outra
 _Para cada PRD concluído, copie aqui as perguntas da seção "Pontos para o aluno entender" e responda com suas palavras. Se não souber responder, volte ao código e peça à IA para explicar antes de seguir._
 
 ### PRD 01
+
+**O que é uma migration?** É uma alteração versionada do esquema do banco. Ela permite aplicar a estrutura necessária de forma controlada, inclusive em outro ambiente.
+
+**Por que separar `app.ts` de `server.ts`?** `app.ts` configura e exporta a aplicação para ser reutilizada nos testes; `server.ts` cuida de abrir a porta e iniciar o servidor.
+
 ### PRD 02
+
+**Por que o Express pode servir o front em produção?** O build do React gera arquivos estáticos e o Express pode entregá-los junto com a API. O fallback para `index.html` permite que o React Router resolva rotas como `/animals` após recarregar.
+
+**O que é disco efêmero e como afeta o projeto?** É armazenamento que pode desaparecer quando o serviço reinicia ou é republicado. Como SQLite e fotos ficam em arquivos, podem ser perdidos; por isso não devo tratar os dados hospedados como permanentes.
+
 ### PRD 03
+
+**Por que o JWT fica em cookie `httpOnly`?** O JavaScript da página não consegue ler esse cookie, reduzindo o risco de roubo do token por scripts injetados.
+
+**Por que a mensagem é igual para e-mail inexistente e senha errada?** Para não revelar a terceiros quais e-mails têm conta no sistema.
+
 ### PRD 04
+
+**Por que o status inicial não pode vir do cliente?** Para o usuário não conseguir criar o animal já com um estado que deve ser controlado pelas regras do sistema; o cadastro sempre começa como Disponível.
+
+**Por que Animal e `ENTRY` são criados na mesma transação?** Para manter cadastro e histórico consistentes: ou os dois são gravados, ou nenhum é gravado.
 ### PRD 05
 
 **Por que a paginação é feita no banco?** O banco seleciona somente os registros da página solicitada e conta o total, evitando carregar todos os animais na aplicação. Assim a API usa `skip` e `take` para os itens e informa `total`/`totalPages` ao cliente.
