@@ -15,7 +15,10 @@ import {
 } from '../middleware/upload';
 import { getTodayDateString } from '../utils/date';
 
-export function createAnimalsRouter(uploadsDir: string): Router {
+export function createAnimalsRouter(
+  uploadsDir: string,
+  uploadsPublicPath = '/uploads'
+): Router {
   const router = Router();
 
   router.get('/', async (req, res, next) => {
@@ -396,7 +399,7 @@ export function createAnimalsRouter(uploadsDir: string): Router {
       const approxAgeMonths = (data.ageYears ?? 0) * 12 + (data.ageMonths ?? 0);
 
       if (req.file) {
-        savedPhotoPath = savePhotoToDisk(req.file, uploadsDir);
+        savedPhotoPath = savePhotoToDisk(req.file, uploadsDir, uploadsPublicPath);
       }
 
       const userId = req.user!.id;
@@ -531,7 +534,7 @@ export function createAnimalsRouter(uploadsDir: string): Router {
           : undefined;
 
       if (req.file) {
-        savedPhotoPath = savePhotoToDisk(req.file, uploadsDir);
+        savedPhotoPath = savePhotoToDisk(req.file, uploadsDir, uploadsPublicPath);
       }
 
       const updateData: Prisma.AnimalUpdateInput = {};

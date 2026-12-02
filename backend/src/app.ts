@@ -10,6 +10,7 @@ import { createAnimalsRouter } from './routes/animals';
 import { requireAuth } from './middleware/require-auth';
 import { errorHandler } from './middleware/error-handler';
 import { RateLimitOptions } from './middleware/rate-limit';
+import { initializeVercelUser } from './config/database';
 
 export interface AppOptions {
   isProduction?: boolean;
@@ -24,9 +25,20 @@ export function createApp(options: AppOptions = {}): Express {
   const frontendDistPath =
     options.frontendDistPath ?? path.resolve(__dirname, '../../frontend/dist');
   const uploadsDir =
-    options.uploadsDir ?? path.resolve(__dirname, '../uploads');
+    options.uploadsDir ??
+    (process.env.VERCEL
+      ? '/tmp/projeto-ong-uploads'
+      : path.resolve(__dirname, '../uploads'));
+  const uploadsPublicPath = process.env.VERCEL ? '/api/uploads' : '/uploads';
 
   app.set('trust proxy', 1);
+  if (process.env.VERCEL) {
+    let initialization: Promise<void> | undefined;
+    app.use((_req, _res, next) => {
+      initialization ??= initializeVercelUser();
+      initialization.then(() => next()).catch(next);
+    });
+  }
   app.use((req, res, next) => {
     const startedAt = Date.now();
     const requestPath = req.originalUrl.split('?')[0];
@@ -62,7 +74,16 @@ export function createApp(options: AppOptions = {}): Express {
       loginRateLimit: options.loginRateLimit,
     })
   );
-  app.use('/api/animals', requireAuth, createAnimalsRouter(uploadsDir));
+  app.use(
+    '/api/uploads',
+    requireAuth,
+    express.static(uploadsDir, { fallthrough: true })
+  );
+  app.use(
+    '/api/animals',
+    requireAuth,
+    createAnimalsRouter(uploadsDir, uploadsPublicPath)
+  );
 
   // Protected uploads
   app.use('/uploads', requireAuth, express.static(uploadsDir));
