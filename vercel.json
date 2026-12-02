@@ -11,7 +11,11 @@
   "rewrites": [
     {
       "source": "/uploads/:path*",
-      "destination": "/api/uploads/:path*"
+      "destination": "/api/router?__apiPath=uploads/:path*"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "/api/router?__apiPath=:path*"
     },
     {
       "source": "/:path((?!api/|api$).*)",

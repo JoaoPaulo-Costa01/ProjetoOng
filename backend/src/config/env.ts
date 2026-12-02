@@ -14,9 +14,9 @@ const envSchema = z.object({
     .default(process.env.VERCEL ? 'file:/tmp/projeto-ong.db' : ''),
   JWT_SECRET: z.string().min(16, 'JWT_SECRET deve ter pelo menos 16 caracteres'),
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
-  VERCEL_INITIAL_USER_NAME: z.string().trim().min(1).optional(),
-  VERCEL_INITIAL_USER_EMAIL: z.string().trim().toLowerCase().email().optional(),
-  VERCEL_INITIAL_USER_PASSWORD: z.string().min(8).optional(),
+  INITIAL_USER_NAME: z.string().trim().min(1).optional(),
+  INITIAL_USER_EMAIL: z.string().trim().toLowerCase().email().optional(),
+  INITIAL_USER_PASSWORD: z.string().min(8).optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

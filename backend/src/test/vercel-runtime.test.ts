@@ -3,6 +3,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
+import { restoreVercelApiPath } from '../config/vercel-api-path';
 import { initializeSqliteFromMigrations } from '../config/vercel-sqlite';
 
 const temporaryDirectories: string[] = [];
@@ -39,5 +40,21 @@ describe('SQLite Vercel initialization', () => {
     } finally {
       database.close();
     }
+  });
+});
+
+describe('Vercel API path rewriting', () => {
+  it('restores nested API paths and preserves query parameters', () => {
+    expect(
+      restoreVercelApiPath(
+        '/api/router?__apiPath=animals%2F12&status=AVAILABLE&page=2'
+      )
+    ).toBe('/api/animals/12?status=AVAILABLE&page=2');
+  });
+
+  it('leaves requests without a rewritten API path unchanged', () => {
+    expect(restoreVercelApiPath('/api/router?status=AVAILABLE')).toBe(
+      '/api/router?status=AVAILABLE'
+    );
   });
 });

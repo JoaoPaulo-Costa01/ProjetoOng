@@ -1,8 +1,14 @@
 # Dependencies
 node_modules/
 
-# Environment
+# Environment and secrets
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
 
 # Database
 *.db
@@ -11,6 +17,7 @@ node_modules/
 # Build output
 dist/
 .vercel/
+*.tsbuildinfo
 
 # Uploads
 uploads/

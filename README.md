@@ -120,20 +120,8 @@ Opcionalmente, execute `npm run seed:demo` na raiz para criar os dados fictício
 
 ## Publicação
 
-- **URL publicada:** pendente de deploy na Vercel.
+- **URL publicada:** [https://projetoong-two.vercel.app](https://projetoong-two.vercel.app).
 - **Provedor utilizado:** Vercel (front estático Vite e API Express em função Node.js).
-
-### Configuração Vercel
-
-1. Importe `JoaoPaulo-Costa01/ProjetoOng` na Vercel usando a raiz do repositório como *Root Directory*. O `vercel.json` configura build com `npm run build`, saída `frontend/dist`, função Express para `/api/*`, fallback SPA e inclusão das migrations.
-2. Cadastre as variáveis de ambiente de produção:
-   - `NODE_ENV=production`
-   - `JWT_SECRET=<segredo-aleatorio-com-32-ou-mais-caracteres>`
-   - `VERCEL_INITIAL_USER_NAME=<nome-da-conta-inicial>`
-   - `VERCEL_INITIAL_USER_EMAIL=<email-da-conta-inicial>`
-   - `VERCEL_INITIAL_USER_PASSWORD=<senha-exclusiva-com-8-ou-mais-caracteres>`
-   - `CORS_ORIGIN=<URL-da-implantacao>` (as chamadas same-origin da aplicação não dependem de CORS).
-3. Faça o deploy e acesse `<URL>/api/health` (esperado `{"status":"ok"}`) e `<URL>/animals`. A conta inicial é criada com senha em hash e pode ser criada novamente em cada instância fria.
 
 ### Limitação importante do armazenamento temporário
 

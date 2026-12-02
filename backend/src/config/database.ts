@@ -42,29 +42,29 @@ export function initializeVercelUser(): Promise<void> {
   if (!isVercel) return Promise.resolve();
   if (!vercelUserInitialization) {
     const {
-      VERCEL_INITIAL_USER_NAME,
-      VERCEL_INITIAL_USER_EMAIL,
-      VERCEL_INITIAL_USER_PASSWORD,
+      INITIAL_USER_NAME,
+      INITIAL_USER_EMAIL,
+      INITIAL_USER_PASSWORD,
     } = env;
     if (
-      !VERCEL_INITIAL_USER_NAME ||
-      !VERCEL_INITIAL_USER_EMAIL ||
-      !VERCEL_INITIAL_USER_PASSWORD
+      !INITIAL_USER_NAME ||
+      !INITIAL_USER_EMAIL ||
+      !INITIAL_USER_PASSWORD
     ) {
       return Promise.reject(
-        new Error('Configure as variáveis VERCEL_INITIAL_USER_* na Vercel.')
+        new Error('Configure INITIAL_USER_NAME, INITIAL_USER_EMAIL e INITIAL_USER_PASSWORD.')
       );
     }
 
     vercelUserInitialization = bcrypt
-      .hash(VERCEL_INITIAL_USER_PASSWORD, 10)
+      .hash(INITIAL_USER_PASSWORD, 10)
       .then(async (passwordHash) => {
         await prisma.user.upsert({
-          where: { email: VERCEL_INITIAL_USER_EMAIL },
+          where: { email: INITIAL_USER_EMAIL },
           update: {},
           create: {
-            name: VERCEL_INITIAL_USER_NAME,
-            email: VERCEL_INITIAL_USER_EMAIL,
+            name: INITIAL_USER_NAME,
+            email: INITIAL_USER_EMAIL,
             passwordHash,
           },
         });

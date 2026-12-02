@@ -9,7 +9,7 @@ Branch `feat/02-deploy-inicial` · tag `v0.2-deploy` · depende de: PRD 01
 - **Um único serviço Node:** em produção o Express serve `/api` e os arquivos de `frontend/dist`, com fallback para `index.html` em qualquer rota que não comece com `/api` nem `/uploads` (por causa do React Router).
 - `npm run build` (raiz) gera back e front. `npm start` roda `prisma migrate deploy` e inicia o servidor.
 - Variáveis configuradas no painel do provedor (`JWT_SECRET` com 32+ caracteres aleatórios, `NODE_ENV=production`). Health check em `/api/health`.
-- Provedor: serviço gratuito para Node (Render, Railway ou Fly.io). **Confirme o plano gratuito atual no site dele.**
+- Provedor: Vercel. **Confirme os limites do plano atual no site do provedor.**
 - README: seção "Publicação" com a URL e o passo a passo.
 
 **Fora:** domínio próprio, CI/CD, banco hospedado.
