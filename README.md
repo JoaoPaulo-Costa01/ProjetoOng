@@ -120,30 +120,24 @@ Opcionalmente, execute `npm run seed:demo` na raiz para criar os dados fictício
 
 ## Publicação
 
-- **URL publicada:** _[colar a URL pública após o deploy no Render]_
-- **Provedor utilizado:** Render (plano gratuito para *Web Service* Node.js).
+- **URL publicada:** pendente de deploy na Vercel.
+- **Provedor utilizado:** Vercel (front estático Vite e API Express em função Node.js).
 
-### Passo a passo (Render)
+### Configuração Vercel
 
-1. Crie um novo **Web Service** no [Render](https://render.com) conectado ao repositório no GitHub (`JoaoPaulo-Costa01/ProjetoOng`), selecionando o plano **Free**.
-2. Configure os comandos na raiz do projeto:
-   - **Build Command:** `npm install && npm run build`
-   - **Start Command:** `npm start`
-   - **Health Check Path:** `/api/health`
-3. Configure as variáveis de ambiente no painel do Render:
+1. Importe `JoaoPaulo-Costa01/ProjetoOng` na Vercel usando a raiz do repositório como *Root Directory*. O `vercel.json` configura build com `npm run build`, saída `frontend/dist`, função Express para `/api/*`, fallback SPA e inclusão das migrations.
+2. Cadastre as variáveis de ambiente de produção:
    - `NODE_ENV=production`
-   - `DATABASE_URL=file:./prod.db`
-   - `JWT_SECRET=<chave-aleatoria-com-32-ou-mais-caracteres>`
-   - `CORS_ORIGIN=<url-publica-do-servico-no-render>`
-4. Após o deploy concluir, acesse `<URL>/api/health` (esperado `{"status":"ok"}`) e `<URL>/animals` pelo celular para validar o fallback do React Router.
+   - `JWT_SECRET=<segredo-aleatorio-com-32-ou-mais-caracteres>`
+   - `VERCEL_INITIAL_USER_NAME=<nome-da-conta-inicial>`
+   - `VERCEL_INITIAL_USER_EMAIL=<email-da-conta-inicial>`
+   - `VERCEL_INITIAL_USER_PASSWORD=<senha-exclusiva-com-8-ou-mais-caracteres>`
+   - `CORS_ORIGIN=<URL-da-implantacao>` (as chamadas same-origin da aplicação não dependem de CORS).
+3. Faça o deploy e acesse `<URL>/api/health` (esperado `{"status":"ok"}`) e `<URL>/animals`. A conta inicial é criada com senha em hash e pode ser criada novamente em cada instância fria.
 
-### ⚠️ Risco do disco efêmero (plano gratuito)
+### Limitação importante do armazenamento temporário
 
-Em hospedagem gratuita (como o Free Tier do Render), o sistema de arquivos é **efêmero** e o serviço entra em hibernação após 15 minutos de inatividade:
-
-- O banco **SQLite** e as fotos enviadas podem ser **apagados** sempre que o serviço reinicia, hiberna ou é republicado.
-- A primeira visita após inatividade pode levar cerca de **1 minuto** até o container acordar.
-- **Recomendações:** considere os dados online como descartáveis (use `npm run seed:demo` para repopular para demonstrações), registre os resultados de testes em formulário e no relatório (nunca apenas no banco) e acesse a URL alguns minutos antes de qualquer demonstração.
+Esta configuração usa SQLite e uploads em `/tmp`, conforme escolha para uma demonstração. Na Vercel, `/tmp` é temporário e isolado por instância de função. Portanto, **os dados e fotos podem desaparecer quando a instância parar, e diferentes instâncias podem mostrar bancos diferentes**. Não use esta configuração para dados reais de uma ONG. Para persistência, substitua SQLite por banco hospedado e os arquivos locais por armazenamento de objetos.
 
 ## Uso de IA
 

@@ -77,7 +77,8 @@ export function uploadAnimalPhoto(
 
 export function savePhotoToDisk(
   file: Express.Multer.File,
-  uploadsDir: string
+  uploadsDir: string,
+  publicPath = '/uploads'
 ): string {
   const ext = ALLOWED_MIME_EXTENSIONS[file.mimetype];
   if (!ext) {
@@ -91,7 +92,7 @@ export function savePhotoToDisk(
   const fullPath = path.join(uploadsDir, filename);
   fs.writeFileSync(fullPath, file.buffer);
 
-  return `/uploads/${filename}`;
+  return `${publicPath}/${filename}`;
 }
 
 export function removePhotoFromDisk(
