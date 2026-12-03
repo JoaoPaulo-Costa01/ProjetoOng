@@ -120,7 +120,7 @@ Opcionalmente, execute `npm run seed:demo` na raiz para criar os dados fictício
 
 ## Publicação
 
-- **URL publicada:** [https://projetoong-two.vercel.app](https://projetoong-two.vercel.app).
+- **URL publicada:** https://projetoong-one.vercel.app/login
 - **Provedor utilizado:** Vercel (front estático Vite e API Express em função Node.js).
 
 ### Limitação importante do armazenamento temporário
