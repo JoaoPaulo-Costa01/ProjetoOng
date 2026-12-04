@@ -45,6 +45,12 @@ const LOCAL_USERS: StoredUser[] = [
     email: 'maria@exemplo.com',
     password: 'senha12345',
   },
+  {
+    id: 3,
+    name: 'Usuário Teste',
+    email: 'teste@gmail.com',
+    password: '12345678',
+  },
 ];
 
 function getTodayDateString(): string {
